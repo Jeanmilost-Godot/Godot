@@ -532,6 +532,18 @@ func _physics_process(delta):
 			# apply the velocity and check the collisions
 			move_and_slide()
 
+			# here there is a conflict between the radial movement of the player and the physics
+			# engine. Indeed the physics engine may apply some corrections which modifies the real
+			# distance of the player from the center of the tower. This bias the real angle value,
+			# which may cause a conflict which traps the player inside a physical object. To avoid
+			# that, the real angle need to be recalculated, and the player position updated after
+			# the physics engine applied its collision corrections
+			m_AngleY = atan2(position.x, position.z)
+
+			# maintain the player strictly on the cylinder (to avoid radial drifts)
+			position.x = m_PlayerRadius * sin(m_AngleY)
+			position.z = m_PlayerRadius * cos(m_AngleY)
+
 ###
 # Called when the player enters or leaves the trigger zone of a portal
 #@param canEnter - if true, player can enter in portal
